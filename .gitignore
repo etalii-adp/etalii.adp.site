@@ -1,24 +1,16 @@
-# Dependencies and build output
-node_modules/
+# what the workflows check out and write
+akmeon/
+plicea/
+notion/
 dist/
-.astro/
-test-results/
-playwright-report/
-_site/
-.cache/
+node_modules/
 
 # Agent-local settings (may hold machine-specific or private state)
 .claude/settings.local.json
-
-# Feature worktrees (see CLAUDE.md, "Branches and delivery")
-.claude/worktrees/
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Refresh procedures' run output, including the catalogue reports of spec 003 that spec 004 puts in its pull request body
-.refresh/
-
-# Reference fixtures generated for tests (spec 002)
-tests/reference/fixtures/.generated/
+# Feature worktrees (see CLAUDE.md, "Branches and delivery")
+.claude/worktrees/

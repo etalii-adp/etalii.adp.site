@@ -1,14 +1,7 @@
-# The site's Build workflow (etalii.adp spec 001-ci-and-badges). It runs on every pull request into develop and
-# on every change to develop, and its badge stands for this repository. It checks that the unit tests pass, the
-# site builds, the DISL and DID references pass check:reference and its internal links resolve, and, for a pull
-# request, that every page passes the accessibility, phone-width, no-script and privacy checks (FR-012) in
-# page-checks.yml. On develop those page checks run after this workflow, beside deploy (see page-checks.yml). It has
-# no Pages permissions, so it never changes the published site (FR-011); deploy.yml publishes the site this workflow
-# built and checked on develop.
-#
-# The jobs run in the Playwright image of the version package-lock.json pins, so Chromium and its system packages
-# are not installed on every run; bump the image tag together with @playwright/test. Chromium serves the page
-# checks and the build-time Mermaid rendering of the DISL and DID references (spec 002 research D10).
+# Checks every pull request into develop and every change to develop (etalii.adp spec 001-ci-and-badges; spec 104,
+# contracts/publish-workflows.md). The etalii-net job puts etalii.net together as deploy does, from develop of
+# etalii.adp.ide.akmeon, without the Notion add-ons and Plicea's showcase and without publishing anything. complete is the
+# one result that says every check passed.
 name: Build
 
 on:
@@ -21,48 +14,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  # Builds the site once, runs every check that does not open a page in a browser, and hands the built site to
-  # the page checks and, on develop, to deploy.yml.
-  check:
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-      options: --ipc=host
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run test
-      - run: npm run test:catalogue
-      - run: npm run build
-      - run: npm run check:reference
-      - run: npm run check:links
-      - run: npm run check:catalogue
-      - uses: actions/upload-artifact@v7
-        with:
-          name: site
-          path: dist
-          if-no-files-found: error
-          retention-days: 7
-
-  # The page checks of the site built above and the reference-fixture build, in page-checks.yml. A pull request waits
-  # for them. On develop, page-checks.yml runs after this workflow instead, beside deploy, so that publishing waits only
-  # for the build and the checks above (CI speed analysis, 2026-10-12).
-  page-checks:
-    if: github.event_name == 'pull_request'
-    needs: check
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/page-checks.yml
-
-  # Flags a retired use of the ADP vocabulary (etalii.adp spec 002, FR-017). The runner and its list of retired
-  # patterns and allowances live in etalii.adp and are read from its develop branch, so every repository is checked
-  # against the same list.
+  # Flags a retired use of the ADP vocabulary (etalii.adp spec 002, FR-017), against etalii.adp's list on develop.
   terminology:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -78,14 +35,32 @@ jobs:
           curl -fsSL "$SOURCE/.github/scripts/terminology-check.py" -o "$RUNNER_TEMP/terminology-check.py"
           python "$RUNNER_TEMP/terminology-check.py" --name "${{ github.event.repository.name }}" --config "$SOURCE/docs/terminology-check.json"
 
-  # The one result to require before a pull request may merge (branch rules name it), whatever jobs are added or
-  # split above. A skipped job (terminology and page-checks, outside pull requests) counts as passed.
-  complete:
-    if: always()
-    needs: [check, page-checks, terminology]
+  etalii-net:
     runs-on: ubuntu-latest
     steps:
-      - name: Every job passed or was skipped
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: etalii-adp/etalii.adp.ide.akmeon
+          ref: develop
+          path: akmeon
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Build Akmeon
+        working-directory: akmeon
+        run: npm ci && npm run build
+      - name: Put etalii.net together and check it
+        run: node assemble.mjs
+
+  complete:
+    if: always()
+    needs: [terminology, etalii-net]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check passed
         env:
-          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-        run: test "$FAILED" = false
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          echo "$RESULTS" | grep -qE '"(failure|cancelled)"' && exit 1 || exit 0
