@@ -2,35 +2,21 @@
 
 [![Build](https://github.com/etalii-adp/etalii.adp.site/actions/workflows/build.yml/badge.svg?branch=develop)](https://github.com/etalii-adp/etalii.adp.site/actions/workflows/build.yml?query=branch%3Adevelop)
 
-The website for ADP, A Different Perspective: a range of specialized tools: diagrams, designers and editors, highly tuned for specific tasks, including (constructive technology) assessment, collaboration between humans and agents, and bringing clarity to textual data.
+Publishes [etalii.net](https://etalii.net/adp/), where the thinking behind ADP, A Different Perspective, is kept. The documentation of ADP's tools and languages is Akmeon, at [akmeon.net](https://akmeon.net), whose source is [etalii.adp.ide.akmeon](https://github.com/etalii-adp/etalii.adp.ide.akmeon); until 6 December 2026 it was this repository and was published at `etalii.net/adp/` (etalii.adp spec 104).
 
-The site is published at <https://etalii.net/adp/>. It is a static site built with [Astro](https://astro.build) and its documentation theme [Starlight](https://starlight.astro.build).
+| Address | Page | From |
+| --- | --- | --- |
+| `/` | leads to `/adp/` | `root/` here |
+| `/adp/` | the principles page of ADP | `principles/` here |
+| `/adp/<path>` of a page of Akmeon | a redirect to `https://akmeon.net/<path>`, query and fragment kept | generated from Akmeon's build |
+| `/adp/<language>/schema/<version>/<file>` | the schema, the same bytes as at akmeon.net | Akmeon's build |
+| `/adp/experiment/hosting/` | Plicea's showcase | etalii.adp.ide.plicea |
+| `/adp-notion/` | the Notion add-ons | etalii.adp.ide.notion |
+| any other `/adp/...` | sent on to the same address at akmeon.net | `assemble.mjs` |
+| `/adp/version.json` | which commits etalii.net was built from | `assemble.mjs` |
 
-## Running the site locally
+## How it is published
 
-You need Node.js 24 or later.
+The `deploy` workflow (`.github/workflows/deploy.yml`) checks out this repository and `develop` of etalii.adp.ide.akmeon, etalii.adp.ide.plicea and etalii.adp.ide.notion, builds each with its own build, puts etalii.net together with `node assemble.mjs` and deploys it to GitHub Pages. It runs on every change to `develop` here, by hand (etalii.adp.ide.notion starts it by name after a change of its add-ons), and every 15 minutes, when it publishes only if akmeon's or Plicea's `develop` moved since the last publication. A run that fails publishes nothing, and etalii.net stays as it was. The `Build` workflow does the same without the add-ons and the showcase, and without publishing, on every pull request.
 
-```sh
-npm ci                                  # install the exact dependencies from package-lock.json
-npx playwright install chromium         # once, for the page checks
-npm run dev                             # http://localhost:4321/adp/ while editing
-npm run build                           # the site into dist/adp/, with the root redirect and 404 page in dist/
-npm run check                           # internal links, then accessibility, phone-width, no-script and privacy checks over every page
-npm run preview                         # serve dist/ at http://localhost:4321/adp/
-```
-
-`npm run build` and `npm run check` are the whole verification a change needs before its pull request; CI runs the same two commands, with the page checks of `npm run check` split over three runners.
-
-## Publishing
-
-Nothing is published by hand. Every pull request into `develop` and every push to it runs the `Build` workflow (`.github/workflows/build.yml`), which builds the site once, checks it and publishes nothing; its `complete` job is the one result that says every check passed. For a pull request those checks include the page checks of `.github/workflows/page-checks.yml`: every page in a browser, over four shards, and the DISL and DID references built from their fixture. `develop` has a ruleset that requires `complete` and `refresh-checks`, so a pull request with auto-merge enabled merges by itself, with a merge commit, as soon as both pass.
-
-When `Build` passes on a push to `develop`, that is on every merged pull request, it starts the `deploy` workflow (`.github/workflows/deploy.yml`). `deploy` takes the site `Build` built and checked, adds the Notion add-ons of `etalii.adp.ide.notion` at `/adp-notion`, and deploys `dist/` to GitHub Pages, in about a minute. It publishes only the head of `develop`, so an older commit's `Build` leaves the publishing to the newer one; if `Build` fails, nothing is published and the site stays as it was. On `develop`, `Build` does not wait for the page checks, which the pull request already passed: `page-checks` runs on the same built site when `Build` passes, beside `deploy`, so a merge is live in about three minutes, and a page check that fails only on the merged result shows as a red `page-checks` run on `develop` rather than as an unpublished site. A merge in `etalii.adp.ide.notion` starts `deploy` by hand (`workflow_dispatch`), which republishes the checked site of `develop`'s head with the new add-ons.
-
-`deploy` also builds the hosted experiment, Plicea, from [`etalii.adp.ide.plicea`](https://github.com/etalii-adp/etalii.adp.ide.plicea) (pages written in TypeScript, with that repository's own `npm run check`; until 6 December 2026 it was `hosts/_experiments/hosted` of `etalii.adp`) and publishes what it built at `/adp/experiment/hosting`, as the experiment is on that repository's `develop` when `deploy` runs. The experiment's start page is the page at `/adp` as well (Peter, 2026-11-27): `deploy` copies it there with a `<base>` that points at `/adp/experiment/hosting/`. The site's own start page is `/adp/about/`; the page the site builds at `/adp/` only redirects there, which is what a local build and the checks see. A change to the experiment is live after the next `deploy`, which can be started by hand.
-
-The workflows run in the Playwright container image of the version `package-lock.json` pins (`mcr.microsoft.com/playwright:v<version>-noble`), so a Playwright upgrade bumps that image tag in `build.yml` and `page-checks.yml` in the same change.
-
-## How work is done here
-
-Every change starts as a specification, using GitHub Spec Kit with the SpecKit Companion extension in [etalii.adp](https://github.com/etalii-adp/etalii.adp), where this repository's features are kept under [`specs/etalii.adp.site/`](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/etalii.adp.site). See `CLAUDE.md`.
+To try it, clone etalii.adp.ide.akmeon into `akmeon/` here, run `npm ci` and `npm run build` in it, then `node assemble.mjs`; the publication is in `dist/`.
