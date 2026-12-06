@@ -1,13 +1,13 @@
 /* Puts the publication of etalii.net together (etalii.adp spec 104, contracts/site-layout.md):
-   node assemble.mjs [--akmeon <folder>] [--notion <folder>] [--plicea <folder>] [--out <folder>]
+   node assemble.mjs [--akmeon <folder>] [--notion <folder>] [--out <folder>]
 
    From the build of Akmeon (`dist/` of a clone of etalii.adp.ide.akmeon, `akmeon/` by default) it writes, under /adp/:
    a redirect page for every page of Akmeon, leading to that page at https://akmeon.net with its query and fragment, and
    every schema file at its former address, the same bytes. Nothing of that list is kept here: it is read from the build
    every time (principle II). Then the principles page at /adp/, root/ at the domain's root, and a not-found page that
-   sends any other /adp/ address to akmeon.net. With --notion, the built Notion add-ons (a folder) go to /adp-notion/;
-   with --plicea, Plicea's built pages go to /adp/experiment/hosting/. `version.json` says what the publication was built
-   from. Anything wrong ends the run with a code other than 0, so nothing is published. */
+   sends any other /adp/ address to akmeon.net. Plicea's former showcase at /adp/experiment/hosting/ leads to the same
+   page at https://plicea.net. With --notion, the built Notion add-ons (a folder) go to /adp-notion/. `version.json` says
+   what the publication was built from. Anything wrong ends the run with a code other than 0, so nothing is published. */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -20,10 +20,11 @@ const option = (name, otherwise) => {
 };
 const akmeon = resolve(option('--akmeon', join(here, 'akmeon')));
 const notion = option('--notion', '') && resolve(option('--notion', ''));
-const plicea = option('--plicea', '') && resolve(option('--plicea', ''));
 const out = resolve(option('--out', join(here, 'dist')));
 const built = join(akmeon, 'dist');
 const AKMEON = 'https://akmeon.net';
+const PLICEA = 'https://plicea.net';
+const SHOWCASE = '/adp/experiment/hosting/';
 
 function files(folder, under = '') {
   const found = [];
@@ -55,7 +56,7 @@ function redirectPage(to) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Moved to akmeon.net</title>
+<title>Moved to ${escape(new URL(to).host)}</title>
 <link rel="canonical" href="${href}">
 <meta name="robots" content="noindex">
 <script>location.replace(${JSON.stringify(to)} + location.search + location.hash);</script>
@@ -113,13 +114,14 @@ writeFileSync(join(out, '404.html'), `<!doctype html>
 <title>Not found – ADP</title>
 <meta name="robots" content="noindex">
 <script>
-if (location.pathname.startsWith('/adp/')) location.replace(${JSON.stringify(AKMEON)} + location.pathname.slice(4) + location.search + location.hash);
+if (location.pathname.startsWith(${JSON.stringify(SHOWCASE)})) location.replace(${JSON.stringify(PLICEA)} + location.pathname.slice(${SHOWCASE.length - 1}) + location.search + location.hash);
+else if (location.pathname.startsWith('/adp/')) location.replace(${JSON.stringify(AKMEON)} + location.pathname.slice(4) + location.search + location.hash);
 </script>
 <style>:root { color-scheme: dark light; } body { margin: 0; padding: 2rem 1rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; } a { color: #2a9d3a; }</style>
 </head>
 <body>
 <h1>Not found</h1>
-<p>The documentation of ADP's tools and languages is at <a href="https://akmeon.net/">akmeon.net</a>. The thinking behind ADP is at <a href="/adp/">etalii.net/adp</a>.</p>
+<p>The documentation of ADP's tools and languages is at <a href="https://akmeon.net/">akmeon.net</a>, Plicea is at <a href="https://plicea.net/">plicea.net</a>, and the thinking behind ADP is at <a href="/adp/">etalii.net/adp</a>.</p>
 </body>
 </html>
 `);
@@ -128,21 +130,21 @@ if (notion) {
   if (!existsSync(join(notion, 'index.html'))) problems.push(`no built Notion add-ons in ${notion}`);
   else cpSync(notion, join(out, 'adp-notion'), { recursive: true });
 }
-if (plicea) {
-  const pages = join(plicea, 'dist');
-  if (existsSync(join(out, 'adp', 'experiment'))) problems.push('/adp/experiment/ is in what Akmeon built; Plicea\'s showcase would replace it');
-  else if (!existsSync(join(pages, 'index.html'))) problems.push(`no built pages of Plicea in ${pages}`);
-  else cpSync(pages, join(out, 'adp', 'experiment', 'hosting'), { recursive: true });
+/* Plicea's former showcase: its start page leads to plicea.net, and the not-found page sends its other pages there */
+if (existsSync(join(out, 'adp', 'experiment'))) problems.push('/adp/experiment/ is in what Akmeon built; the forward to plicea.net would replace it');
+else {
+  mkdirSync(join(out, 'adp', 'experiment', 'hosting'), { recursive: true });
+  writeFileSync(join(out, 'adp', 'experiment', 'hosting', 'index.html'), redirectPage(`${PLICEA}/`));
 }
 
 writeFileSync(
   join(out, 'adp', 'version.json'),
-  JSON.stringify({ site: commitOf(here, 'COMMIT_SITE'), akmeon: commitOf(akmeon, 'COMMIT_AKMEON'), plicea: commitOf(plicea, 'COMMIT_PLICEA'), notion: commitOf(notion && dirname(notion), "COMMIT_NOTION"), built: new Date().toISOString() }, null, 2) + '\n',
+  JSON.stringify({ site: commitOf(here, 'COMMIT_SITE'), akmeon: commitOf(akmeon, 'COMMIT_AKMEON'), notion: commitOf(notion && dirname(notion), "COMMIT_NOTION"), built: new Date().toISOString() }, null, 2) + '\n',
 );
 
 const required = ['index.html', '404.html', 'adp/index.html', 'adp/docs/index.html', 'adp/tools/index.html', 'adp/about/index.html'];
 if (notion) required.push('adp-notion/index.html');
-if (plicea) required.push('adp/experiment/hosting/index.html');
+required.push('adp/experiment/hosting/index.html');
 for (const path of required) {
   if (!existsSync(join(out, ...path.split('/')))) problems.push(`/${path} is missing`);
 }

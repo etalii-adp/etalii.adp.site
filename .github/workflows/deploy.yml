@@ -1,11 +1,11 @@
 # Publishes etalii.net (etalii.adp spec 104, contracts/publish-workflows.md, contracts/site-layout.md): the principles
 # page of ADP at /adp/, a redirect from every former address of the documentation to its page at akmeon.net, every
-# schema at its former address, the Notion add-ons of etalii.adp.ide.notion at /adp-notion/ and Plicea's showcase from
-# etalii.adp.ide.plicea at /adp/experiment/hosting/. The documentation itself is Akmeon, published at akmeon.net by
-# etalii.adp.ide.akmeon.site.
+# schema at its former address, the Notion add-ons of etalii.adp.ide.notion at /adp-notion/, and a forward from Plicea's
+# former showcase at /adp/experiment/hosting/ to plicea.net. The documentation itself is Akmeon, published at akmeon.net
+# by etalii.adp.ide.akmeon.site; Plicea is published at plicea.net by etalii.adp.ide.plicea.site.
 #
 # It runs on every change to develop here, by hand (a merge into develop of etalii.adp.ide.notion starts it by this
-# workflow's name), and every 15 minutes, when it publishes only if akmeon's or Plicea's develop moved since the last
+# workflow's name), and every 15 minutes, when it publishes only if akmeon's develop moved since the last
 # publication. A step that fails stops the run before anything is deployed, so etalii.net stays as it was.
 name: deploy
 
@@ -29,19 +29,17 @@ jobs:
     outputs:
       run: ${{ steps.find.outputs.run }}
     steps:
-      - name: See whether Akmeon or Plicea changed since the last publication
+      - name: See whether Akmeon changed since the last publication
         id: find
         env:
           EVENT: ${{ github.event_name }}
         run: |
           akmeon=$(git ls-remote https://github.com/etalii-adp/etalii.adp.ide.akmeon.git refs/heads/develop | cut -f1)
-          plicea=$(git ls-remote https://github.com/etalii-adp/etalii.adp.ide.plicea.git refs/heads/develop | cut -f1)
           echo "akmeon=$akmeon" >> "$GITHUB_OUTPUT"
-          echo "plicea=$plicea" >> "$GITHUB_OUTPUT"
           if [ "$EVENT" != "schedule" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
-          published=$(curl -fsSL https://etalii.net/adp/version.json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("akmeon",""), d.get("plicea",""))' 2>/dev/null || true)
-          if [ "$published" = "$akmeon $plicea" ]; then
-            echo "etalii.net is of akmeon $akmeon and Plicea $plicea already."
+          published=$(curl -fsSL https://etalii.net/adp/version.json 2>/dev/null | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("akmeon",""))' 2>/dev/null || true)
+          if [ "$published" = "$akmeon" ]; then
+            echo "etalii.net is of akmeon $akmeon already."
           else
             echo "run=yes" >> "$GITHUB_OUTPUT"
           fi
@@ -53,12 +51,6 @@ jobs:
           repository: etalii-adp/etalii.adp.ide.akmeon
           ref: ${{ steps.find.outputs.akmeon }}
           path: akmeon
-      - if: steps.find.outputs.run != ''
-        uses: actions/checkout@v7
-        with:
-          repository: etalii-adp/etalii.adp.ide.plicea
-          ref: ${{ steps.find.outputs.plicea }}
-          path: plicea
       - if: steps.find.outputs.run != ''
         uses: actions/checkout@v7
         with:
@@ -74,16 +66,12 @@ jobs:
         working-directory: akmeon
         run: npm ci && npx playwright install --with-deps chromium && npm run build
       - if: steps.find.outputs.run != ''
-        name: Build Plicea's showcase
-        working-directory: plicea
-        run: npm ci && npm run check
-      - if: steps.find.outputs.run != ''
         name: Build the Notion add-ons
         working-directory: notion
         run: node scripts/build.mjs --out "$GITHUB_WORKSPACE/notion/published"
       - if: steps.find.outputs.run != ''
         name: Put etalii.net together and check it
-        run: node assemble.mjs --notion notion/published --plicea plicea
+        run: node assemble.mjs --notion notion/published
       - if: steps.find.outputs.run != ''
         uses: actions/upload-pages-artifact@v5
         with:
