@@ -49,7 +49,7 @@ jobs:
           node-version: '24'
       - name: Build Akmeon
         working-directory: akmeon
-        run: npm ci && npm run build
+        run: npm ci && npx playwright install --with-deps chromium && npm run build
       - name: Put etalii.net together and check it
         run: node assemble.mjs
 

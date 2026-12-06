@@ -72,7 +72,7 @@ jobs:
       - if: steps.find.outputs.run != ''
         name: Build Akmeon
         working-directory: akmeon
-        run: npm ci && npm run build
+        run: npm ci && npx playwright install --with-deps chromium && npm run build
       - if: steps.find.outputs.run != ''
         name: Build Plicea's showcase
         working-directory: plicea
