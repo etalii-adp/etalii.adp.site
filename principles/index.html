@@ -38,7 +38,7 @@
     .stream p { margin: 0; color: var(--muted); }
     footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
     html { scroll-behavior: smooth; }
-    .splash { min-height: 100svh; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 34%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%); }
+    .splash { --grid: color-mix(in srgb, var(--text) 6%, transparent); min-height: 100svh; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 34%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%), repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 2.5rem), repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 2.5rem); }
     .splash header { margin: 0; padding: 1rem 1.25rem; }
     .splash header picture { display: flex; }
     .splash header img { width: 2.75rem; height: 2.75rem; }
@@ -53,8 +53,10 @@
     .bars { display: flex; gap: 0.4rem; justify-content: center; margin-top: 0.65rem; }
     .bars b { width: 1.6rem; height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; position: relative; }
     .bars i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-    .line { margin: 0.65rem 0 0; min-height: 1.65em; color: var(--accent); font-weight: 600; transition: opacity 0.28s, transform 0.28s; }
-    .line.out { opacity: 0; transform: translateY(4px); }
+    /* every view's line is in the page, laid over the others with only the current one shown, so the space they take is that of the longest and nothing below moves */
+    .lines { display: grid; width: 100%; margin: 0.65rem 0 0; }
+    .line { grid-area: 1 / 1; margin: 0; color: var(--accent); font-weight: 600; visibility: hidden; opacity: 0; transform: translateY(4px); transition: opacity 0.28s, transform 0.28s, visibility 0s 0.28s; }
+    .line.shown { visibility: visible; opacity: 1; transform: none; transition-delay: 0.28s, 0.28s, 0s; }
     .splash h1 { margin: clamp(0.9rem, 3vh, 1.9rem) 0 0; font-size: clamp(1.75rem, 4.6vw, 2.9rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
     .splash h1 em { font-style: normal; color: var(--accent); }
     .story { margin: 0.9rem auto 0; max-width: 60ch; color: var(--muted); text-wrap: pretty; }
@@ -75,7 +77,7 @@
       <div class="stage"><canvas role="img" aria-label="A cloud of points that turns, and reads in turn as text, a diagram, a hierarchy and knowledge"></canvas></div>
       <div class="seg" role="group" aria-label="The same points, seen as"></div>
       <div class="bars" aria-hidden="true"></div>
-      <p class="line" aria-live="polite"></p>
+      <div class="lines" aria-live="polite"></div>
       <h1 id="splash-title">A <em>Different</em> Perspective</h1>
       <p class="story">Nothing here is redrawn. The same points are text from one side, a diagram from the next, then a hierarchy, then knowledge. ADP treats information the same way: one model, and the view that fits the question. Its tools are made at Akmeon and brought together at Plicea.</p>
       <div class="acts"><a class="btn primary" href="#about">About</a><a class="btn" href="https://plicea.net/">Plicea</a><a class="btn" href="https://akmeon.net/">Akmeon</a></div>
