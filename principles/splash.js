@@ -47,7 +47,7 @@ function makeCloud(canvas, pictures, colours, holdMs) {
   let at = 0, to = 0, p = 1, z0 = depth, W = 0, H = 0, U = 1, yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0, held = 0, last = 0, auto = !still, col = colours();
   for (let i = 0; i < N; i++) { depth[i] = P[1][i * 2]; tone[i] = i % 9 === 0 ? 1 : 0; }
   const api = { index: 0, onturn: null, progress: 0,
-    show(i, byHand) { if (byHand) auto = false; if (i === to || p < 1) return; to = i; p = 0; z0 = Float32Array.from(depth); api.index = i; api.onturn && api.onturn(i); if (still) { p = 1; land(); } },
+    show(i, byHand) { if (byHand && i === to && p === 1) held = 0; if (i === to || p < 1) return; to = i; p = 0; z0 = Float32Array.from(depth); api.index = i; api.onturn && api.onturn(i); if (still) { p = 1; land(); } },
     recolour() { col = colours(); }, restart() { auto = !still; held = 0; if (to !== 0) api.show(0); } };
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function land() { for (let i = 0; i < N; i++) depth[i] = -P[at][i * 2]; at = to; held = 0; }
@@ -56,7 +56,7 @@ function makeCloud(canvas, pictures, colours, holdMs) {
     const dt = Math.min(50, now - last || 16); last = now;
     if (p < 1) { p = Math.min(1, p + dt / 1500); if (p === 1) land(); }
     else { held += dt; const next = P[(at + 1) % P.length]; for (let i = 0; i < N; i++) depth[i] += (next[i * 2] - depth[i]) * Math.min(1, dt * 0.004); if (auto && held > holdMs) api.show((at + 1) % P.length); }
-    api.progress = auto ? Math.min(1, held / holdMs) : 0;
+    api.progress = auto && p === 1 ? Math.min(1, held / holdMs) : 0;
     yawTo *= Math.pow(0.9, dt / 16); pitchTo *= Math.pow(0.9, dt / 16); yaw += (yawTo - yaw) * 0.12; pitch += (pitchTo - pitch) * 0.12;
     if (W && canvas.offsetParent) {
       const e = p < 1 ? ease(p) : 0, A = P[at], B = P[to], th = e * Math.PI / 2, cs = Math.cos(th), sn = Math.sin(th);
