@@ -89,21 +89,20 @@ const STAGES = [
   ['Diagram', '--blue', shapeDiagram(), 'Drawn, as parts and the flows between them.'],
   ['Hierarchy', '--accent', shapeHierarchy(), 'Organised, from the whole down to the detail.'],
   ['Knowledge', '--purple', shapeKnowledge(), 'Connected, so people and AI can reason over it.']];
-const splash = document.querySelector('.splash'), canvas = splash.querySelector('canvas'), seg = splash.querySelector('.seg'), line = splash.querySelector('.line');
+const splash = document.querySelector('.splash'), canvas = splash.querySelector('canvas'), seg = splash.querySelector('.seg');
 const probe = document.createElement('i'); probe.style.display = 'none';
 const cssRgb = name => { probe.style.color = `var(${name})`; splash.append(probe); const c = rgbOf(getComputedStyle(probe).color); probe.remove(); return c; };
 const cloud = makeCloud(canvas, STAGES.map(x => x[2]), () => ({ views: STAGES.map(x => cssRgb(x[1])), accent: cssRgb('--accent') }), 3200);
 seg.innerHTML = STAGES.map((x, i) => `<button type="button" aria-pressed="${!i}">${x[0]}</button>`).join('');
 const bars = STAGES.map(() => { const b = document.createElement('b'), i = document.createElement('i'); b.append(i); splash.querySelector('.bars').append(b); return i; });
 [...seg.children].forEach((b, i) => b.addEventListener('click', () => cloud.show(i, true)));
-const tell = (i, now) => {
+const lines = STAGES.map(x => { const p = document.createElement('p'); p.className = 'line'; p.textContent = x[3]; splash.querySelector('.lines').append(p); return p; });
+const tell = i => {
   [...seg.children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-  if (now) { line.textContent = STAGES[i][3]; return; }
-  line.classList.add('out');
-  setTimeout(() => { line.textContent = STAGES[i][3]; line.classList.remove('out'); }, 280);
+  lines.forEach((p, j) => p.classList.toggle('shown', i === j));
 };
-tell(0, true);
-cloud.onturn = i => tell(i);
+tell(0);
+cloud.onturn = tell;
 canvas.addEventListener('click', () => cloud.show((cloud.index + 1) % STAGES.length, true));
 const tick = () => { bars.forEach((b, j) => { b.style.transform = `scaleX(${j < cloud.index ? 1 : j === cloud.index ? cloud.progress : 0})`; }); requestAnimationFrame(tick); };
 requestAnimationFrame(tick);
