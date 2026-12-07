@@ -10,10 +10,10 @@
   <style>
     :root {
       color-scheme: dark light;
-      --background: #15181c; --surface: #1d2126; --text: #e6e9ec; --muted: #a9b1b9; --accent: #6ee76e; --rule: #2c3238;
+      --background: #15181c; --surface: #1d2126; --text: #e6e9ec; --muted: #a9b1b9; --accent: #6ee76e; --rule: #2c3238; --blue: #6b9bfa; --purple: #b189f5;
     }
     @media (prefers-color-scheme: light) {
-      :root { --background: #f6f8f7; --surface: #ffffff; --text: #16191d; --muted: #4a535c; --accent: #16782a; --rule: #d9dfdc; }
+      :root { --background: #f6f8f7; --surface: #ffffff; --text: #16191d; --muted: #4a535c; --accent: #16782a; --rule: #d9dfdc; --blue: #3574f0; --purple: #834df0; }
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--background); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.65; }
@@ -22,7 +22,7 @@
     header img { width: 3rem; height: 3rem; }
     .wordmark { font-weight: 700; font-size: 1.25rem; letter-spacing: 0.02em; }
     .caption { display: block; color: var(--muted); font-size: 0.9rem; }
-    h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.2; margin: 0 0 1.5rem; }
+    h2.title { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.2; margin: 0 0 1.5rem; }
     h2 { font-size: 1.35rem; margin: 2.75rem 0 1rem; }
     p { margin: 0 0 1.1rem; }
     a { color: var(--accent); }
@@ -37,16 +37,52 @@
     .stream h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
     .stream p { margin: 0; color: var(--muted); }
     footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+    html { scroll-behavior: smooth; }
+    .splash { min-height: 100svh; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 34%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%); }
+    .splash header { margin: 0; padding: 1rem 1.25rem; }
+    .splash header img { width: 2.25rem; height: 2.25rem; }
+    .splash-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 1.125rem 2rem; text-align: center; }
+    .stage { position: relative; width: min(60rem, 100%); height: clamp(14rem, 40vh, 27rem); }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
+    .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 0.4rem; overflow: hidden; margin-top: 0.4rem; }
+    .seg button { font: inherit; font-size: 0.85rem; min-height: 2rem; padding: 0 0.9rem; border: 0; background: none; color: var(--muted); cursor: pointer; }
+    .seg button + button { border-left: 1px solid var(--rule); }
+    .seg button[aria-pressed=true] { background: var(--rule); color: var(--text); }
+    .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .bars { display: flex; gap: 0.4rem; justify-content: center; margin-top: 0.65rem; }
+    .bars b { width: 1.6rem; height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; position: relative; }
+    .bars i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+    .line { margin: 0.65rem 0 0; min-height: 1.65em; color: var(--accent); font-weight: 600; transition: opacity 0.28s, transform 0.28s; }
+    .line.out { opacity: 0; transform: translateY(4px); }
+    .splash h1 { margin: clamp(0.9rem, 3vh, 1.9rem) 0 0; font-size: clamp(1.75rem, 4.6vw, 2.9rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+    .splash h1 em { font-style: normal; color: var(--accent); }
+    .story { margin: 0.9rem auto 0; max-width: 60ch; color: var(--muted); text-wrap: pretty; }
+    .acts { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.4rem; }
+    .btn { display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 1.25rem; border-radius: 0.4rem; border: 1px solid var(--rule); color: var(--text); text-decoration: none; }
+    .btn:hover { border-color: var(--muted); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--background); font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .line { transition: none; } }
   </style>
 </head>
 <body>
-  <main>
+  <section class="splash" aria-labelledby="splash-title">
     <header>
-      <img src="/adp/adp-mark.svg" alt="" width="48" height="48">
+      <img src="/adp/adp-mark.svg" alt="" width="36" height="36">
       <span><span class="wordmark" translate="no">ADP</span><span class="caption">A Different Perspective</span></span>
     </header>
+    <div class="splash-main">
+      <div class="stage"><canvas role="img" aria-label="A cloud of points that turns, and reads in turn as text, a diagram, a hierarchy and knowledge"></canvas></div>
+      <div class="seg" role="group" aria-label="The same points, seen as"></div>
+      <div class="bars" aria-hidden="true"></div>
+      <p class="line" aria-live="polite"></p>
+      <h1 id="splash-title">A <em>Different</em> Perspective</h1>
+      <p class="story">Nothing here is redrawn. The same points are text from one side, a diagram from the next, then a hierarchy, then knowledge. ADP treats information the same way: one model, and the view that fits the question. Its tools are made at Akmeon and brought together at Plicea.</p>
+      <div class="acts"><a class="btn primary" href="#about">About</a><a class="btn" href="https://plicea.net/">Plicea</a><a class="btn" href="https://akmeon.net/">Akmeon</a></div>
+    </div>
+  </section>
 
-    <h1>The thinking behind ADP</h1>
+  <main id="about">
+    <h2 class="title">The thinking behind ADP</h2>
 
     <p class="lead">About a decade ago the thinking arose that the world would be overwhelmed by an avalanche of information, created by the enormous growth of sensor data in the era of the internet of things. Looking back, and with the current rise of AI and the digital content it can produce, that prediction now seems almost modest.</p>
 
@@ -93,5 +129,6 @@
       <p>ADP is developed in the open by the <a href="https://github.com/etalii-adp">etalii-adp organisation on GitHub</a>, under the Apache License 2.0.</p>
     </footer>
   </main>
+  <script src="/adp/splash.js"></script>
 </body>
 </html>
