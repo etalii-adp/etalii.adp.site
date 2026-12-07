@@ -40,7 +40,8 @@
     html { scroll-behavior: smooth; }
     .splash { min-height: 100svh; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 34%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%); }
     .splash header { margin: 0; padding: 1rem 1.25rem; }
-    .splash header img { width: 2.25rem; height: 2.25rem; }
+    .splash header picture { display: flex; }
+    .splash header img { width: 2.75rem; height: 2.75rem; }
     .splash-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 1.125rem 2rem; text-align: center; }
     .stage { position: relative; width: min(60rem, 100%); height: clamp(14rem, 40vh, 27rem); }
     .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
@@ -67,7 +68,7 @@
 <body>
   <section class="splash" aria-labelledby="splash-title">
     <header>
-      <img src="/adp/adp-mark.svg" alt="" width="36" height="36">
+      <picture><source srcset="/adp/adp-logo-light.svg" media="(prefers-color-scheme: light)"><img src="/adp/adp-logo-dark.svg" alt="" width="36" height="36"></picture>
       <span><span class="wordmark" translate="no">ADP</span><span class="caption">A Different Perspective</span></span>
     </header>
     <div class="splash-main">
