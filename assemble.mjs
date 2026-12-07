@@ -101,7 +101,8 @@ for (const path of files(built)) {
   redirects++;
 }
 
-/* the principles page at /adp/ (FR-027) */
+/* the splash at /adp/ and the principles page at /adp/principles/ (FR-027) */
+if (existsSync(join(out, 'adp', 'principles'))) problems.push('/adp/principles/ is in what Akmeon built; the principles page would replace it');
 cpSync(join(here, 'principles'), join(out, 'adp'), { recursive: true });
 /* the domain's root */
 cpSync(join(here, 'root'), out, { recursive: true });
@@ -142,7 +143,7 @@ writeFileSync(
   JSON.stringify({ site: commitOf(here, 'COMMIT_SITE'), akmeon: commitOf(akmeon, 'COMMIT_AKMEON'), notion: commitOf(notion && dirname(notion), "COMMIT_NOTION"), built: new Date().toISOString() }, null, 2) + '\n',
 );
 
-const required = ['index.html', '404.html', 'adp/index.html', 'adp/docs/index.html', 'adp/tools/index.html', 'adp/about/index.html'];
+const required = ['index.html', '404.html', 'adp/index.html', 'adp/principles/index.html', 'adp/docs/index.html', 'adp/tools/index.html', 'adp/about/index.html'];
 if (notion) required.push('adp-notion/index.html');
 required.push('adp/experiment/hosting/index.html');
 for (const path of required) {

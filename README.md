@@ -7,7 +7,8 @@ Publishes [etalii.net](https://etalii.net/adp/), where the thinking behind ADP, 
 | Address | Page | From |
 | --- | --- | --- |
 | `/` | leads to `/adp/` | `root/` here |
-| `/adp/` | the principles page of ADP, behind its splash (one cloud of points read as text, a diagram, a hierarchy and knowledge) | `principles/` here |
+| `/adp/` | the splash of ADP: one cloud of points read as text, a diagram, a hierarchy and knowledge, with the ways to the principles, Plicea and Akmeon | `principles/` here |
+| `/adp/principles/` | the principles page of ADP, the thinking behind it | `principles/principles/` here |
 | `/adp/<path>` of a page of Akmeon | a redirect to `https://akmeon.net/<path>`, query and fragment kept | generated from Akmeon's build |
 | `/adp/<language>/schema/<version>/<file>` | the schema, the same bytes as at akmeon.net | Akmeon's build |
 | `/adp/experiment/hosting/` and below | a forward to the same page of Plicea at plicea.net | `assemble.mjs` |

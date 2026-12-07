@@ -17,29 +17,13 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--background); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.65; }
-    main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
-    header { display: flex; align-items: center; gap: 0.875rem; margin-bottom: 2.5rem; }
-    header img { width: 3rem; height: 3rem; }
     .wordmark { font-weight: 700; font-size: 1.25rem; letter-spacing: 0.02em; }
     .caption { display: block; color: var(--muted); font-size: 0.9rem; }
-    h2.title { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.2; margin: 0 0 1.5rem; }
-    h2 { font-size: 1.35rem; margin: 2.75rem 0 1rem; }
-    p { margin: 0 0 1.1rem; }
-    a { color: var(--accent); }
     a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .lead { font-size: 1.15rem; }
-    ol.principles { list-style: none; padding: 0; margin: 0; counter-reset: principle; }
-    ol.principles li { counter-increment: principle; background: var(--surface); border: 1px solid var(--rule); border-radius: 0.75rem; padding: 1.1rem 1.25rem 0.2rem; margin-bottom: 1rem; }
-    ol.principles h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-    ol.principles h3::before { content: counter(principle) ". "; color: var(--accent); }
-    .streams { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-top: 1rem; }
-    .stream { background: var(--surface); border: 1px solid var(--rule); border-radius: 0.75rem; padding: 1.1rem 1.25rem; }
-    .stream h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
-    .stream p { margin: 0; color: var(--muted); }
-    footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
-    html { scroll-behavior: smooth; }
-    .splash { --grid: color-mix(in srgb, var(--text) 6%, transparent); min-height: 100svh; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 34%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%), repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 2.5rem), repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 2.5rem); }
-    .splash header { margin: 0; padding: 1rem 1.25rem; }
+    .splash { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; }
+    /* a band of grid from the top of the window to the bottom, as wide as the text of the site's pages, with a line on either side; the same on etalii.net/adp, plicea.net and akmeon.net */
+    .splash::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: min(67.5rem, 100% - 2rem); transform: translateX(-50%); --grid: color-mix(in srgb, var(--text) 1.5%, transparent); border-inline: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); background: radial-gradient(80% 60% at 50% 34%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%), repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 2.5rem), repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 2.5rem); }
+    .splash header { display: flex; align-items: center; gap: 0.875rem; margin: 0; padding: 1rem 1.25rem; }
     .splash header picture { display: flex; }
     .splash header img { width: 2.75rem; height: 2.75rem; }
     .splash-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 1.125rem 2rem; text-align: center; }
@@ -64,11 +48,11 @@
     .btn { display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 1.25rem; border-radius: 0.4rem; border: 1px solid var(--rule); color: var(--text); text-decoration: none; }
     .btn:hover { border-color: var(--muted); }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--background); font-weight: 600; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .line { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .line { transition: none; } }
   </style>
 </head>
 <body>
-  <section class="splash" aria-labelledby="splash-title">
+  <main class="splash" aria-labelledby="splash-title">
     <header>
       <picture><source srcset="/adp/adp-logo-light.svg" media="(prefers-color-scheme: light)"><img src="/adp/adp-logo-dark.svg" alt="" width="36" height="36"></picture>
       <span><span class="wordmark" translate="no">ADP</span><span class="caption">A Different Perspective</span></span>
@@ -80,57 +64,8 @@
       <div class="lines" aria-live="polite"></div>
       <h1 id="splash-title">A <em>Different</em> Perspective</h1>
       <p class="story">Nothing here is redrawn. The same points are text from one side, a diagram from the next, then a hierarchy, then knowledge. ADP treats information the same way: one model, and the view that fits the question. Its tools are made at Akmeon and brought together at Plicea.</p>
-      <div class="acts"><a class="btn primary" href="#about">About</a><a class="btn" href="https://plicea.net/">Plicea</a><a class="btn" href="https://akmeon.net/">Akmeon</a></div>
+      <div class="acts"><a class="btn primary" href="/adp/principles/">About</a><a class="btn" href="https://plicea.net/">Plicea</a><a class="btn" href="https://akmeon.net/">Akmeon</a></div>
     </div>
-  </section>
-
-  <main id="about">
-    <h2 class="title">The thinking behind ADP</h2>
-
-    <p class="lead">About a decade ago the thinking arose that the world would be overwhelmed by an avalanche of information, created by the enormous growth of sensor data in the era of the internet of things. Looking back, and with the current rise of AI and the digital content it can produce, that prediction now seems almost modest.</p>
-
-    <p>ADP is an effort to deal with the ever-increasing complexity of today's world of information. Knowledge workers, technical and non-technical alike, all feel the pressure of coping with exponential growth in data, information and knowledge.</p>
-
-    <p>In contrast with similar solutions and endeavours, ADP approaches this shift with simplicity, known practices and pragmatism. To do so, it strictly applies three distinct concepts.</p>
-
-    <h2>Three concepts</h2>
-    <ol class="principles">
-      <li>
-        <h3>Specialization instead of generalization</h3>
-        <p>We all know standards and generic visualizations. A potentially better approach is to make specialized visualizations that are easier to use and apply for people working on the same or similar concepts, and to make it possible for people to create and share their own specialized tools, such as diagrams, designers and editors, so that the community selects and evolves the best tool for the job.</p>
-      </li>
-      <li>
-        <h3>Understanding the structure is key</h3>
-        <p>We all know tool landscapes in which it is hard to work with data, information and knowledge, because they are scattered across different solutions and data silos. Many of today's solutions demand full vendor lock-in, while not supporting every dimension needed to keep the right level of understanding.</p>
-      </li>
-      <li>
-        <h3>Keep it simple</h3>
-        <p>There is no need for even more complex solutions. Rather, we should distil the essence of existing methodologies, experience and understanding, and make it available with as little friction as possible.</p>
-      </li>
-    </ol>
-
-    <h2>Two worlds, combined</h2>
-    <p>People are better at interpreting and understanding visual data. AI, agents and software in general accelerate with textual (and binary) data. These two worlds need to be combined in a way that benefits both.</p>
-
-    <h2>Where the work happens</h2>
-    <div class="streams">
-      <section class="stream" aria-labelledby="akmeon">
-        <h3 id="akmeon"><a href="https://akmeon.net/">akmeon.net</a></h3>
-        <p>Where the specialized tools are developed, and where they and their languages are documented.</p>
-      </section>
-      <section class="stream" aria-labelledby="plicea">
-        <h3 id="plicea"><a href="https://plicea.net/">plicea.net</a></h3>
-        <p>Where everything is tied together, so that structural complexity is reduced as well.</p>
-      </section>
-      <section class="stream" aria-labelledby="here">
-        <h3 id="here">etalii.net/adp</h3>
-        <p>This page: the thinking that backs both streams.</p>
-      </section>
-    </div>
-
-    <footer>
-      <p>ADP is developed in the open by the <a href="https://github.com/etalii-adp">etalii-adp organisation on GitHub</a>, under the Apache License 2.0.</p>
-    </footer>
   </main>
   <script src="/adp/splash.js"></script>
 </body>
