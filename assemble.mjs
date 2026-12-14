@@ -6,7 +6,7 @@
    every schema file at its former address, the same bytes. Nothing of that list is kept here: it is read from the build
    every time (principle II). Then the principles page at /adp/, root/ at the domain's root, and a not-found page that
    sends any other /adp/ address to akmeon.net. Plicea's former showcase at /adp/experiment/hosting/ leads to the same
-   page at https://plicea.net. `sitemap.xml` at the root lists the pages of etalii.net a search engine should find: the
+   page at https://plicea.net. `/adp/sitemap.xml` lists the pages of etalii.net a search engine should find: the
    splash and the principles page, never a redirect. With --notion, the built Notion add-ons (a folder) go to /adp-notion/. `version.json` says
    what the publication was built from. Anything wrong ends the run with a code other than 0, so nothing is published. */
 import { execFileSync } from 'node:child_process';
@@ -157,6 +157,7 @@ if (readFileSync(join(out, 'adp', 'index.html'), 'utf8').includes('http-equiv="r
    plicea.net, which have sitemaps of their own, and say noindex. Each page says it is at its own address, with a title
    and a description. */
 const indexed = ['adp/index.html', 'adp/principles/index.html'];
+if (existsSync(join(out, 'adp', 'sitemap.xml'))) problems.push('/adp/sitemap.xml is in what Akmeon built; the sitemap of etalii.net would replace it');
 const addressOf = page => 'https://etalii.net/' + page.replace(/index\.html$/, '');
 for (const page of indexed) {
   const file = join(out, ...page.split('/'));
@@ -169,7 +170,7 @@ for (const page of indexed) {
   if (/<meta name="robots" content="[^"]*noindex/.test(html)) problems.push(`/${page} asks not to be indexed`);
 }
 writeFileSync(
-  join(out, 'sitemap.xml'),
+  join(out, 'adp', 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     indexed.map(page => `  <url><loc>${addressOf(page)}</loc></url>\n`).join('') +
     '</urlset>\n',
