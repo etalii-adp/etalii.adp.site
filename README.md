@@ -15,7 +15,7 @@ Publishes [etalii.net](https://etalii.net/adp/), where the thinking behind ADP, 
 | `/adp-notion/` | the Notion add-ons | etalii.adp.ide.notion |
 | any other `/adp/...` | sent on to the same address at akmeon.net | `assemble.mjs` |
 | `/robots.txt` | lets every crawler in, and names the sitemap | `root/` here |
-| `/sitemap.xml` | the pages a search engine should find: the splash and the principles page | `assemble.mjs` |
+| `/adp/sitemap.xml` | the pages a search engine should find: the splash and the principles page | `assemble.mjs` |
 | `/adp/version.json` | which commits etalii.net was built from | `assemble.mjs` |
 
 ## How it is published
