@@ -6,7 +6,8 @@
    every schema file at its former address, the same bytes. Nothing of that list is kept here: it is read from the build
    every time (principle II). Then the principles page at /adp/, root/ at the domain's root, and a not-found page that
    sends any other /adp/ address to akmeon.net. Plicea's former showcase at /adp/experiment/hosting/ leads to the same
-   page at https://plicea.net. With --notion, the built Notion add-ons (a folder) go to /adp-notion/. `version.json` says
+   page at https://plicea.net. `sitemap.xml` at the root lists the pages of etalii.net a search engine should find: the
+   splash and the principles page, never a redirect. With --notion, the built Notion add-ons (a folder) go to /adp-notion/. `version.json` says
    what the publication was built from. Anything wrong ends the run with a code other than 0, so nothing is published. */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -151,6 +152,28 @@ for (const path of required) {
 }
 if (!schemas) problems.push('no schema was found in the build of Akmeon');
 if (readFileSync(join(out, 'adp', 'index.html'), 'utf8').includes('http-equiv="refresh"')) problems.push('/adp/ is a redirect, not the principles page');
+
+/* The pages a search engine should find: the splash and the principles page. The redirects lead to akmeon.net and
+   plicea.net, which have sitemaps of their own, and say noindex. Each page says it is at its own address, with a title
+   and a description. */
+const indexed = ['adp/index.html', 'adp/principles/index.html'];
+const addressOf = page => 'https://etalii.net/' + page.replace(/index\.html$/, '');
+for (const page of indexed) {
+  const file = join(out, ...page.split('/'));
+  if (!existsSync(file)) continue;
+  const html = readFileSync(file, 'utf8');
+  const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+  if (canonical !== addressOf(page)) problems.push(`/${page} says its address is ${canonical}, not ${addressOf(page)}`);
+  if (!/<title>[^<]+<\/title>/.test(html)) problems.push(`/${page} has no title`);
+  if (!/<meta name="description" content="[^"]+"/.test(html)) problems.push(`/${page} has no description`);
+  if (/<meta name="robots" content="[^"]*noindex/.test(html)) problems.push(`/${page} asks not to be indexed`);
+}
+writeFileSync(
+  join(out, 'sitemap.xml'),
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    indexed.map(page => `  <url><loc>${addressOf(page)}</loc></url>\n`).join('') +
+    '</urlset>\n',
+);
 
 if (problems.length) {
   console.error(`etalii.net cannot be published:\n- ${problems.join('\n- ')}`);
