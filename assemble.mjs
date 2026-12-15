@@ -50,7 +50,8 @@ function commitOf(folder, variable) {
 const escape = text => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /* a page that sends the browser on to `to`, keeping the query and fragment it was opened with; without scripting the
-   refresh still leads there, without them */
+   refresh still leads there, without them. It names `to` as canonical and does not say noindex, so a search engine
+   follows it and hands the former address's standing to the new one (etalii.adp spec 118, FR-001) */
 function redirectPage(to) {
   const href = escape(to);
   return `<!doctype html>
@@ -59,7 +60,6 @@ function redirectPage(to) {
 <meta charset="utf-8">
 <title>Moved to ${escape(new URL(to).host)}</title>
 <link rel="canonical" href="${href}">
-<meta name="robots" content="noindex">
 <script>location.replace(${JSON.stringify(to)} + location.search + location.hash);</script>
 <meta http-equiv="refresh" content="0; url=${href}">
 </head>
@@ -81,6 +81,8 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'adp'), { recursive: true });
 
 let redirects = 0;
+/* the former addresses, which `node indexnow.mjs --also` can announce once (etalii.adp spec 118, FR-024) */
+const forwarded = [];
 let schemas = 0;
 for (const path of files(built)) {
   const target = join(out, 'adp', ...path.split('/'));
@@ -99,6 +101,7 @@ for (const path of files(built)) {
   const to = onward ? new URL(onward, `${AKMEON}${page}`).href : `${AKMEON}${page}`;
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, redirectPage(to));
+  forwarded.push(`https://etalii.net/adp${page}`);
   redirects++;
 }
 
@@ -175,6 +178,17 @@ writeFileSync(
     indexed.map(page => `  <url><loc>${addressOf(page)}</loc></url>\n`).join('') +
     '</urlset>\n',
 );
+
+/* a forwarding page hands its address on and never asks not to be indexed (spec 118, FR-001); the IndexNow key is
+   served at the root of the host (FR-020, FR-021) */
+for (const path of files(join(out, 'adp'))) {
+  if (!path.endsWith('.html')) continue;
+  const html = readFileSync(join(out, 'adp', ...path.split('/')), 'utf8');
+  if (refreshTarget(html) && /<meta name="robots" content="[^"]*noindex/.test(html)) problems.push(`/adp/${path} forwards but says noindex`);
+}
+const keys = readdirSync(out).filter(name => /^[0-9a-f]{32}\.txt$/.test(name) && readFileSync(join(out, name), 'utf8').trim() === name.slice(0, -4));
+if (keys.length !== 1) problems.push(`the root holds ${keys.length} IndexNow key files, not one`);
+writeFileSync('forwarded.txt', forwarded.sort().join('\n') + '\n');
 
 if (problems.length) {
   console.error(`etalii.net cannot be published:\n- ${problems.join('\n- ')}`);

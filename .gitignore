@@ -3,6 +3,7 @@ akmeon/
 plicea/
 notion/
 dist/
+forwarded.txt
 node_modules/
 
 # Agent-local settings (may hold machine-specific or private state)

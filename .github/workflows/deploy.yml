@@ -13,6 +13,11 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      forwarded:
+        description: Also announce every former address to IndexNow, once (etalii.adp spec 118, FR-024)
+        type: boolean
+        default: false
   schedule:
     - cron: '*/15 * * * *'
 
@@ -76,6 +81,11 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      - if: steps.find.outputs.run != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: forwarded
+          path: forwarded.txt
 
   deploy:
     needs: build
@@ -90,3 +100,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # After publishing, tell the search engines that take part in IndexNow which pages etalii.net has (etalii.adp spec 118,
+  # FR-022); started by hand with `forwarded`, also every former address, so they follow it to akmeon.net (FR-024).
+  # A failed request is a warning, never a failed publication (FR-023).
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - if: inputs.forwarded
+        uses: actions/download-artifact@v8
+        with:
+          name: forwarded
+      - name: Announce the pages
+        env:
+          FORWARDED: ${{ inputs.forwarded && 'forwarded.txt' || '' }}
+        run: node indexnow.mjs --key root/1e1e9e9c68fa249da8ce4de1abe7a1e5.txt --sitemap https://etalii.net/adp/sitemap.xml ${FORWARDED:+--also "$FORWARDED"}
